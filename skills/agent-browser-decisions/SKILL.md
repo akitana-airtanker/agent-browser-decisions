@@ -138,6 +138,7 @@ agent-browser-decisions run "$TMPDIR_PLAN/plan.json" --var name="Hanako Sato" --
 - **ダイアログ・リンク・入力の注意点**:
   - Cookie 同意などの重なりで `Element is covered by ...` になったら、閉じた後に必ず `snapshot -i` を取り直す（再描画で `@eN` が変わる）。`href="javascript:void(0)"` のリンクは `open` せずクリックする。
   - 原稿どおりの文を入れる欄では、1回入力したら表示値（リッチテキストでは本文）を読み戻して照合する。不一致でも繰り返し入力せず（追記重複の原因）、実際に編集可能な要素を調べ直す。
+  - 端末（xterm.js）やコードエディタ（CodeMirror）の入力欄は、`click @eN` が `not visible` や `covered by ...` で失敗して focus が移らず、続く `keyboard type` がどこにも入らないことがある。`focus @eN` のあと `keyboard inserttext` で入れ（`fill` でも入ることが多い）、Enter や送信の前に値を読み戻す。
 - **直接操作でのログインとプロファイル**:
   - ユーザー環境（`AGENTS.md` / `CLAUDE.md` など）にログイン用の恒久プロファイルや起動オプションの指定がある場合は、それを最優先で使い、一時プロファイルを作り直したり恒久プロファイルを削除したりしない。
   - そのような指定がない場合のみ、パスワード管理のポップアップが操作を奪うのを防ぐため、`PROFILE="$(agent-browser-decisions profile)"` で作った一時プロファイルを `--profile "$PROFILE"` に渡す（`agent-browser --session <id> close` が終了コード `0` を返し、同一レジストリの `session info --json` と `session list --json` で終了を確認してから `rm -rf "$PROFILE"` で掃除する）。
